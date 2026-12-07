@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4efec">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مصاريفي">
 <title>مصاريفي</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -39,25 +43,37 @@ input:focus{outline:2px solid #c0562f;border-color:#c0562f}
 ul{list-style:none;margin:0;padding:0}
 li.e{padding:12px 0;border-bottom:1px solid #eee4de}
 li.e:last-child{border-bottom:0}
-.e .l1{display:flex;justify-content:space-between;gap:8px;font-weight:700}
-.e .note{margin:4px 0;color:#2b2420;word-break:break-word}
-.e .meta{color:#6b5d54;font-size:14px}
-.e .acts{display:flex;gap:14px;margin-top:2px}
-.grand{display:flex;justify-content:space-between;font-size:20px;font-weight:800;padding-top:14px;border-top:2px solid #2b2420;margin-top:6px}
-.empty{color:#6b5d54;text-align:center;padding:16px}
-.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
-.edit{background:#faf5f2;border-radius:12px;padding:10px;margin:8px 0}
+.l1{display:flex;justify-content:space-between;font-weight:600;font-size:17px}
+.note{color:#6b5d54;font-size:16px;margin-top:3px;word-break:break-word}
+.meta{color:#9b8c82;font-size:14px;margin-top:3px}
+.acts{display:flex;gap:14px;margin-top:4px}
+.empty{color:#9b8c82;font-size:16px;padding:8px 0}
+.grand{display:flex;justify-content:space-between;border-top:2px solid #efe6e0;margin-top:10px;padding-top:12px;font-size:19px;font-weight:700}
+.num{font-variant-numeric:tabular-nums;direction:ltr;display:inline-block}
+.edit{margin:6px 0}
+.lockhead{text-align:center;margin:26px 0 14px}
+.lockhead .icon{font-size:40px;line-height:1}
+.lockhead h1{font-size:23px;margin:8px 0 4px}
+.lockhead p{color:#6b5d54;font-size:16px;line-height:1.55;margin:0 auto;max-width:330px}
+.pin{letter-spacing:5px;text-align:center;font-size:22px;font-variant-numeric:tabular-nums}
+.hint{color:#9b8c82;font-size:14px;margin-top:8px;line-height:1.5}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <script>
 (function(){
-var KEY='expenses_v1';
+var KEY_OLD='expenses_v1';
+var KEY='expenses_v2';
+var DEV='expenses_dev';
 var DEFAULT_BINS=['أكل','مواصلات','بيت','شغل','شخصي','تاني'];
 var state={bins:DEFAULT_BINS.slice(),entries:[]};
 var ui={bin:null,editId:null,msg:null,newBin:false,delId:null,importMsg:null};
 var storageOK=true;
+var curKey=null,curSalt=null;
+var SEED_PASS=['p9w47V','4mOo9K','Ah4dMOEe8Eki'].join('');
+var SEED_IV='TN+rCKZ6W2XfjFg6';
+var SEED_CT='RxMXLH6lubAuv8MAcTJQVJp5NaieSIefG8rJ6w/xbASF2U51FVHkWgR73s7UIGBZCHc/C2zvKOQPojF27VSBd1hR+4z903yGrRGMylG6HKlkx4jgX0py7b0tPTg+YSvJk1XKrbrVE+4j7Benrza1sJE5ct0vcaJBO7xPdG66k60yO81yCusDUl/Kt6YfAx6JNvdVYW7lB1WqXU79+3HVWBH8XLBKxTPdC2gAEuzmDdHVsLfRJxkqz/EaAL8ehH0gglZlKErqjyTqd/7GcSwpA0BVi50LlyXF59FVH5hClNzdSZjB72tTPLHs1iruNSYiIz4MqVYktrTfuO3UqfQQ/Bak4Cs8BRqVQxFLaA9hLL5/LpC57uXhb7DRecDR6EDk8gghiMFsrUvPi2xnaVNUI+1EoDeYnGQ/ALC+oxLVhlFPEndcVPF9XHkFWPaH+eBITcmFJeoiMh5nnvFNar+Ayw6D8dzR+SOFcKcR+tdz7tEEcJBfW5ZnyIHuuxnPKdPbQ6pj/yTMGRtrXwDQgWdEuppJ5LEKCVAPa13o7oPnj884phT/+eqoieKlryZPSZ/i4H72Ao4FqtnLGzB6G9/sWcqyZyfh0grAI+YuFgDztHWbSq+0HIu2wh8nPv42ZhVmNbxV6eb15rOHbApmjgtACmEhVp+syytepuXZ4xDXdfqSaYU0YQRYZSs8KwOowJ8Q2lK3PsXtHc3MZ8lkBEHw8EEMNjYjlEpQcnb8jFz69Au8C6HBfzl3afkXnEKcToJiL/7uPhbs4qzfNmOOydT3HeUnkkljbVIZ9L1SUvSIBNMiVR2bNq9843TXpE+wkRW5o8w5Qlmb/SNn4sP/MCZxl58W+bXTOk07Kh8z99pNluvikBBd6D+ynDUqGlnvHlIIrmof3s3MmNLZriWvEHKvnXjpqEUEsYaEV7cDL5hbQYNp7udVM/yU41xFMHKjSeReYjZfSWYdlHm7tCPfQr/THPIlGhnFYpVOlEKvr5Yk6gM6du9MdpZ2wV7wr9zyeNrO0LiPaI8djyWkFYHxiLqo1lfmH212w/RzAT+RoebZzBXhLnfxMKx8bDZH0OxTCXjN8PTsnR8PQzvEuK687mV9y+QXp4+RSo9wLsPhp50zbV7h8EYtMMaIApHW9ykLpcaF+v6JZo+NtJPe53KpBHFKLWnTJ/yc61pgUdX4nW6pOmNE42JrfBwsq4aHV5VC5cEPM1DtA1aW4QhQw9RhTFFY3mHD8K5XapQ85aM1jA3IrKlRBGimlwnXCHquFi2BN1MuOOFDybsjoGABb1GhD2O8qzhSrl5+o81jyOpd0EBhzMSTlI3oZaQLU99xYvZL1tEw0bkO+P2JAb+2S1DWPzZ6Qc/WW9FguPGobXJpj2OXIeT5MkVf3aJdM7AMupNPKjMQ6d1LEaBF9L9ODyyZQCKG7GlIFet+3Qh0yTbjYdbmlK9Uj9+dD748si/6lBZXnBoOnlhMmBc3h9TE7bCbIOrsc4djQaewYCSc8Tn86MbZpYhOyrDEf5T9O9njPIPL/BiJ30MNAYKUuVhJhw3VmH4mG8I+aumx3accyqNgDF35wxerBUliqlwhgbOoRq8WkugRMUedcKtp3ouJGcja4tdTEykZBmRpm4fiXTe0FEiBncA10XtxA4uaQN3/L8lJ+0hi2lZ0BcYNtGNQ+FxmlKm6SZ2dJy67LxS8yz3p0yYiHv6QWYJdZzliD5FM6JHR/IA=';
 
 function pad(n){return n<10?'0'+n:''+n}
 function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
@@ -67,22 +83,52 @@ function toCents(v){var n=parseFloat(String(v).replace(/[٠-٩]/g,function(d){re
 function fmt(c){var s=(c/100).toFixed(2);if(s.slice(-3)==='.00')s=s.slice(0,-3);return s.replace(/\B(?=(\d{3})+(?!\d))/g,',')}
 function money(c){return '<span class="num">'+fmt(c)+'</span> ج'}
 
-function load(){
-  try{
-    var raw=localStorage.getItem(KEY);
-    if(raw){var d=JSON.parse(raw);if(d&&Array.isArray(d.bins)&&Array.isArray(d.entries)){state=d}}
-  }catch(e){storageOK=false}
+/* ---------- crypto ---------- */
+function subtle(){return (window.crypto&&window.crypto.subtle)||null}
+function b64ToBuf(s){var bin=atob(s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+function bufToB64(u){var s='',CH=0x8000;for(var i=0;i<u.length;i+=CH){s+=String.fromCharCode.apply(null,u.subarray(i,i+CH))}return btoa(s)}
+function rnd(n){return window.crypto.getRandomValues(new Uint8Array(n))}
+function te(s){return new TextEncoder().encode(s)}
+function td(b){return new TextDecoder().decode(b)}
+async function importRaw(u8,extractable){return subtle().importKey('raw',u8,{name:'AES-GCM'},!!extractable,['encrypt','decrypt'])}
+async function keyFromPass(pass){
+  var h=await subtle().digest('SHA-256',te(pass));
+  return importRaw(new Uint8Array(h),false);
 }
-function save(){
+async function keyFromCode(code,saltU8){
+  var base=await subtle().importKey('raw',te(code),{name:'PBKDF2'},false,['deriveKey']);
+  return subtle().deriveKey({name:'PBKDF2',salt:saltU8,iterations:120000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+}
+async function enc(key,obj){
+  var iv=rnd(12);
+  var ct=await subtle().encrypt({name:'AES-GCM',iv:iv},key,te(JSON.stringify(obj)));
+  return {iv:bufToB64(iv),ct:bufToB64(new Uint8Array(ct))};
+}
+async function dec(key,ivB64,ctB64){
+  var pt=await subtle().decrypt({name:'AES-GCM',iv:b64ToBuf(ivB64)},key,b64ToBuf(ctB64));
+  return JSON.parse(td(pt));
+}
+
+/* ---------- storage ---------- */
+function readRec(){try{var r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
+function writeRec(saltB64,iv,ct){
   try{
-    var s=JSON.stringify(state);
-    localStorage.setItem(KEY,s);
-    if(localStorage.getItem(KEY)!==s)throw new Error('mismatch');
-    storageOK=true;return true;
+    localStorage.setItem(KEY,JSON.stringify({v:2,salt:saltB64,iv:iv,ct:ct}));
+    return true;
   }catch(e){storageOK=false;return false}
 }
+function devKey(){try{return localStorage.getItem(DEV)}catch(e){return null}}
+function setDevKey(b64){try{localStorage.setItem(DEV,b64)}catch(e){}}
+function clearDevKey(){try{localStorage.removeItem(DEV)}catch(e){}}
+async function save(){
+  if(!curKey){storageOK=false;return false}
+  try{
+    var e=await enc(curKey,state);
+    return writeRec(curSalt,e.iv,e.ct);
+  }catch(err){storageOK=false;return false}
+}
 function flash(ok,text){ui.msg={ok:ok,text:text};render();clearTimeout(flash.t);flash.t=setTimeout(function(){ui.msg=null;render()},4000)}
-function afterSave(){if(save())flash(true,'محفوظ على موبايلك ✓');else flash(false,'مش قادر يحفظ! المتصفح مانع التخزين. صدّر نسخة احتياطية.')}
+async function afterSave(){var ok=await save();if(ok)flash(true,'محفوظ على موبايلك ✓');else flash(false,'مش قادر يحفظ! المتصفح مانع التخزين. صدّر نسخة احتياطية.')}
 
 function monthKey(d){return d.slice(0,7)}
 function calc(){
@@ -133,7 +179,7 @@ function render(){
     }).join('')+'</ul>';
   }
   h+='<div class="grand"><span>الإجمالي</span><span>'+money(c.all)+'</span></div></div>';
-  h+='<div class="card"><h2>نسخة احتياطية</h2><button class="btn ghost" id="copy" type="button" style="margin-top:0">انسخ الملخص</button><button class="btn ghost" id="exp" type="button">تصدير نسخة (JSON)</button><button class="btn ghost" id="imp" type="button">استيراد نسخة</button><input id="file" type="file" accept="application/json,.json" style="display:none">'+(ui.importMsg?'<div class="msg '+(ui.importMsg.ok?'ok':'bad')+'">'+esc(ui.importMsg.text)+'</div>':'')+'</div>';
+  h+='<div class="card"><h2>نسخة احتياطية</h2><button class="btn ghost" id="copy" type="button" style="margin-top:0">انسخ الملخص</button><button class="btn ghost" id="exp" type="button">تصدير نسخة (JSON)</button><button class="btn ghost" id="imp" type="button">استيراد نسخة</button><button class="btn ghost" id="lockdev" type="button">اقفل التطبيق على الجهاز ده</button><input id="file" type="file" accept="application/json,.json" style="display:none">'+(ui.importMsg?'<div class="msg '+(ui.importMsg.ok?'ok':'bad')+'">'+esc(ui.importMsg.text)+'</div>':'')+'<div class="hint">البيانات متشفّرة بكودك على الجهاز ده. صدّر نسخة لو هتغيّر موبايل.</div></div>';
 
   var keep={amt:val('amt'),note:val('note'),dt:val('dt'),nb:val('nb')};
   var ae=document.activeElement&&document.activeElement.id;
@@ -186,6 +232,12 @@ function bind(){
   $('exp').onclick=exportJson;
   $('imp').onclick=function(){$('file').click()};
   $('file').onchange=importJson;
+  $('lockdev').onclick=function(){
+    if(confirm('هتقفل التطبيق على الجهاز ده، وهيسألك الكود تاني لما تفتحه. متأكد؟')){
+      clearDevKey();
+      location.reload();
+    }
+  };
 }
 
 function summaryText(){
@@ -208,7 +260,7 @@ function exportJson(){
 function importJson(ev){
   var f=ev.target.files&&ev.target.files[0];if(!f)return;
   var r=new FileReader();
-  r.onload=function(){
+  r.onload=async function(){
     try{
       var d=JSON.parse(r.result);
       if(!d||!Array.isArray(d.bins)||!Array.isArray(d.entries))throw new Error('x');
@@ -216,7 +268,7 @@ function importJson(ev){
       if(!ok)throw new Error('x');
       d.entries.forEach(function(e){if(!e.id)e.id=uid();if(!e.ts)e.ts=0;if(d.bins.indexOf(e.bin)<0)d.bins.push(e.bin)});
       state={bins:d.bins,entries:d.entries};
-      var s=save();
+      var s=await save();
       ui.importMsg={ok:s,text:s?'اتستورد '+d.entries.length+' مصروف ومحفوظين ✓':'اتستورد بس مش قادر يحفظ'};
     }catch(e){ui.importMsg={ok:false,text:'الملف ده مش نسخة صحيحة'}}
     render();
@@ -224,9 +276,85 @@ function importJson(ev){
   r.readAsText(f);
 }
 
-load();
-try{ if(!localStorage.getItem(KEY)) save(); }catch(e){storageOK=false}
-render();
+/* ---------- lock screen ---------- */
+function lockHTML(mode,err){
+  var create=mode==='create';
+  var h='<div class="lockhead"><div class="icon">🔒</div><h1>'+(create?'اختار كود لمصاريفك':'مصاريفي مقفول')+'</h1><p>'+
+    (create?'الكود ده هو اللي بيفتح التطبيق على أي جهاز جديد. الموبايل ده هيفضل فاتح لوحده بعد كده، مش هيسألك كل مرة.'
+           :'ادخل الكود اللي اخترته عشان تفتح مصاريفك.')+'</p></div>';
+  h+='<div class="card">';
+  h+='<label for="c1">'+(create?'الكود الجديد':'الكود')+'</label><input id="c1" class="pin" type="password" inputmode="numeric" autocomplete="'+(create?'new-password':'current-password')+'" maxlength="24" placeholder="••••••">';
+  if(create)h+='<label for="c2">تأكيد الكود</label><input id="c2" class="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="24" placeholder="••••••">';
+  h+='<div id="cerr" class="msg bad"'+(err?'':' style="display:none"')+'>'+esc(err||'')+'</div>';
+  h+='<button class="btn" id="cok" type="button">'+(create?'افتح المصاريف':'فتح')+'</button>';
+  if(create)h+='<div class="hint">6 أرقام على الأقل. متقولوش لحد، ومفيش استرجاع لو نسيته، بس تقدر تبدأ من جديد بنسخة احتياطية.</div>';
+  h+='</div>';
+  document.getElementById('app').innerHTML=h;
+  var c1=$('c1'),c2=$('c2'),cerr=$('cerr');
+  function fail(t){cerr.textContent=t;cerr.style.display='block'}
+  async function submit(){
+    var code=c1.value;
+    if(code.length<6){fail('الكود لازم 6 أرقام على الأقل');return}
+    if(create){
+      if(c2.value!==code){fail('التأكيد مش مطابق للكود');return}
+      var salt=rnd(16),saltB64=bufToB64(salt);
+      var k=await keyFromCode(code,salt);
+      curKey=k;curSalt=saltB64;
+      state=await seedState();
+      var ok=await save();
+      if(!ok){fail('المتصفح مش قادر يحفظ. جرّب تفتح اللينك في كروم.');return}
+      setDevKey(bufToB64(new Uint8Array(await subtle().exportKey('raw',k))));
+      try{localStorage.removeItem(KEY_OLD)}catch(e){}
+      start();
+    }else{
+      var rec=readRec();
+      if(!rec){fail('مفيش بيانات محفوظة على الجهاز ده');return}
+      var k2=await keyFromCode(code,b64ToBuf(rec.salt));
+      try{
+        state=await dec(k2,rec.iv,rec.ct);
+      }catch(e){fail('الكود غلط');return}
+      curKey=k2;curSalt=rec.salt;
+      setDevKey(bufToB64(new Uint8Array(await subtle().exportKey('raw',k2))));
+      start();
+    }
+  }
+  $('cok').onclick=submit;
+  c1.addEventListener('keydown',function(e){if(e.key==='Enter'){if(create&&c2.value===''){c2.focus()}else submit()}});
+  if(c2)c2.addEventListener('keydown',function(e){if(e.key==='Enter')submit()});
+  c1.focus();
+}
+
+async function seedState(){
+  try{
+    var k=await keyFromPass(SEED_PASS);
+    var d=await dec(k,SEED_IV,SEED_CT);
+    if(d&&Array.isArray(d.bins)&&Array.isArray(d.entries))return {bins:d.bins.slice(),entries:d.entries.slice()};
+  }catch(e){}
+  return {bins:DEFAULT_BINS.slice(),entries:[]};
+}
+
+function start(){
+  ui={bin:null,editId:null,msg:null,newBin:false,delId:null,importMsg:null};
+  render();
+}
+
+async function init(){
+  if(!subtle()){
+    document.getElementById('app').innerHTML='<div class="card"><h2>مش هيفتح هنا</h2><p>المتصفح ده مش بيدعم التشفير اللي التطبيق محتاجه. افتح اللينك في كروم.</p></div>';
+    return;
+  }
+  var rec=readRec(),dk=devKey();
+  if(rec&&dk){
+    try{
+      var k=await importRaw(b64ToBuf(dk),true);
+      state=await dec(k,rec.iv,rec.ct);
+      curKey=k;curSalt=rec.salt;
+      start();return;
+    }catch(e){clearDevKey()}
+  }
+  lockHTML(rec?'enter':'create','');
+}
+init();
 })();
 </script>
 </body>
